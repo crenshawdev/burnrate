@@ -1,4 +1,4 @@
-# burnrate
+![burnrate](https://raw.githubusercontent.com/crenshawdev/foundation/main/assets/burnrate/burnrate-banner.png)
 
 [![CI](https://github.com/crenshawdev/burnrate/actions/workflows/ci.yml/badge.svg)](https://github.com/crenshawdev/burnrate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
