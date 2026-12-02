@@ -1,0 +1,59 @@
+name: release
+
+# A version tag publishes the release, and this version's CHANGELOG section is its notes.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # fetch-depth 0 so origin/main is there to check the tag against
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The manifest is the version: an install only updates when plugin.json moves.
+      - name: The tag is on main and agrees with plugin.json
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} points at a commit that is not on main"
+            exit 1
+          fi
+          ver="${GITHUB_REF_NAME#v}"
+          manifest="$(jq -r .version .claude-plugin/plugin.json)"
+          if [ "$ver" != "$manifest" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} says ${ver}, plugin.json says ${manifest}"
+            exit 1
+          fi
+
+      # This version's section, minus the link block at the foot. A tag with no section publishes nothing.
+      - name: Slice the CHANGELOG section for this version
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v head="## [${ver}]" '
+            index($0, head) == 1 { f = 1; next }
+            f && index($0, "## [") == 1 { exit }
+            f && !(index($0, "[") == 1 && index($0, "]: http") > 0) { print }
+          ' CHANGELOG.md > RELEASE_NOTES.md
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "::error::CHANGELOG.md has no section for ${ver}"
+            exit 1
+          fi
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md --verify-tag --latest
