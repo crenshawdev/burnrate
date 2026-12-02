@@ -110,11 +110,13 @@ both shipped without a bump and reached nobody.
 
 So the manifest is the version. Tags follow it, never the other way around:
 
-1. Bump `version` in `.claude-plugin/plugin.json`.
+1. Bump `version` in `.claude-plugin/plugin.json`, and add that version's
+   section to `CHANGELOG.md`.
 2. Merge to `main`.
-3. Tag `v<that exact version>` and push the tag.
+3. Tag `v<that exact version>` and push the tag. That publishes the GitHub
+   release, with the version's CHANGELOG section as its notes.
 
-Two things enforce it, so neither has to be remembered:
+Three things enforce it, so none has to be remembered:
 
 - `.githooks/pre-push` refuses to push a `v*` tag whose name disagrees with the
   manifest at that commit. Point a fresh clone at it once:
@@ -125,6 +127,9 @@ Two things enforce it, so neither has to be remembered:
 
 - `tools/selftest.py` fails if `HEAD` carries a `v*` tag that does not match,
   and fails if the hook goes missing or loses its execute bit.
+
+- `.github/workflows/release.yml` publishes nothing for a tag that is not on
+  `main`, disagrees with the manifest, or has no CHANGELOG section.
 
 `claude plugin validate .` and `claude plugin tag --dry-run` are worth running
 too; the latter checks the manifest against the marketplace entry.
