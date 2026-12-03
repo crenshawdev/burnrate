@@ -13,7 +13,16 @@
     "dashboard",
     "tokens",
     "rate-limits",
-    "claude-code"
+    "claude-code",
+    "token-usage",
+    "usage-dashboard",
+    "usage-analytics",
+    "cost-tracking",
+    "cache-hit-rate",
+    "statusline",
+    "weekly-limit",
+    "local-first",
+    "privacy"
   ],
   "userConfig": {
     "showStatusLine": {
