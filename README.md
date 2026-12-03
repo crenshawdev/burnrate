@@ -16,7 +16,7 @@ account required.
 ## Contents
 
 - [Install](#install)
-- [Running it](#running-it)
+- [Usage](#usage)
 - [What it reads](#what-it-reads)
 - [What it computes](#what-it-computes)
 - [What the dashboard shows](#what-the-dashboard-shows)
@@ -55,7 +55,7 @@ Python 3.8 or newer, standard library only. `zstandard` is optional and needed
 solely to read `.zst` archives. Without it burnrate still runs against your live
 transcripts and says so in the report subtitle instead of failing.
 
-## Running it
+## Usage
 
 ```
 /burnrate                              build the dashboard and open it
